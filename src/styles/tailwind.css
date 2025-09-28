@@ -1,0 +1,147 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Core Colors */
+    --color-background: #FEFCF8; /* warm off-white */
+    --color-foreground: #2D1B14; /* rich dark brown */
+    --color-border: #E8E0D6; /* warm neutral border */
+    --color-input: #F7F3EF; /* subtle cream */
+    --color-ring: #8B4513; /* warm saddle brown */
+    
+    /* Card Colors */
+    --color-card: #F7F3EF; /* subtle cream */
+    --color-card-foreground: #2D1B14; /* rich dark brown */
+    
+    /* Popover Colors */
+    --color-popover: #FEFCF8; /* warm off-white */
+    --color-popover-foreground: #2D1B14; /* rich dark brown */
+    
+    /* Muted Colors */
+    --color-muted: #F7F3EF; /* subtle cream */
+    --color-muted-foreground: #6B4E3D; /* medium brown */
+    
+    /* Primary Colors */
+    --color-primary: #8B4513; /* warm saddle brown */
+    --color-primary-foreground: #FEFCF8; /* warm off-white */
+    
+    /* Secondary Colors */
+    --color-secondary: #D2691E; /* complementary chocolate */
+    --color-secondary-foreground: #FEFCF8; /* warm off-white */
+    
+    /* Accent Colors */
+    --color-accent: #FF6B35; /* energetic coral */
+    --color-accent-foreground: #FEFCF8; /* warm off-white */
+    
+    /* Success Colors */
+    --color-success: #4A7C59; /* natural sage green */
+    --color-success-foreground: #FEFCF8; /* warm off-white */
+    
+    /* Warning Colors */
+    --color-warning: #E67E22; /* warm orange */
+    --color-warning-foreground: #FEFCF8; /* warm off-white */
+    
+    /* Error/Destructive Colors */
+    --color-error: #C0392B; /* muted red */
+    --color-error-foreground: #FEFCF8; /* warm off-white */
+    --color-destructive: #C0392B; /* muted red */
+    --color-destructive-foreground: #FEFCF8; /* warm off-white */
+  }
+
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .animate-slide-in {
+    animation: slideIn 300ms ease-out;
+  }
+  
+  .animate-expand {
+    animation: expand 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .animate-scale-check {
+    animation: scaleCheck 150ms ease-out;
+  }
+  
+  .animate-pulse-gentle {
+    animation: pulseGentle 2s infinite;
+  }
+  
+  .animate-hover-reveal {
+    transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .focus-glow {
+    @apply focus:ring-2 focus:ring-ring focus:ring-opacity-50 focus:outline-none;
+    box-shadow: 0 0 0 2px rgba(139, 69, 19, 0.5);
+    filter: blur(0.5px);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes expand {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: auto;
+    opacity: 1;
+  }
+}
+
+@keyframes scaleCheck {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseGentle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-in,
+  .animate-expand,
+  .animate-scale-check,
+  .animate-pulse-gentle,
+  .animate-hover-reveal {
+    animation: none;
+    transition: none;
+  }
+}
