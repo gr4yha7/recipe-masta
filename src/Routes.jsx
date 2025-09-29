@@ -17,7 +17,7 @@ const Routes = () => {
       <ScrollToTop />
       <RouterRoutes>
         {/* Define your route here */}
-        <Route path="/" element={<AIChatInterface />} />
+        <Route path="/" element={<Login />} />
         <Route path="/meal-planner" element={<MealPlanner />} />
         <Route path="/login" element={<Login />} />
         <Route path="/ai-chat-interface" element={<AIChatInterface />} />
