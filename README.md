@@ -23,7 +23,6 @@ npm install
 Create a `.env` file in the project root:
 ```bash
 VITE_SENSAY_API_KEY=YOUR_ORG_SECRET
-VITE_SENSAY_REPLICA_UUID=YOUR_REPLICA_UUID
 ```
 
 3. Run the dev server
@@ -62,7 +61,6 @@ src/
 
 ### Environment Variables
 - `VITE_SENSAY_API_KEY`: Organization secret for Sensay API (do not expose publicly in production; prefer a backend proxy).
-- `VITE_SENSAY_REPLICA_UUID`: Target replica for chat, conversations, and messages.
 
 ### Features
 - AI Chat Interface (`/ai-chat-interface`)

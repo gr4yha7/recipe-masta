@@ -25,7 +25,7 @@ const AIChatInterface = () => {
   const chatContainerRef = useRef(null);
 
   // fetch replica uuid from local storage (fallback to env)
-  const replicaUUID = (() => { try { return localStorage.getItem('replicaUUID'); } catch { return null; } })() || import.meta.env.VITE_SENSAY_REPLICA_UUID;
+  const replicaUUID = (() => { try { return localStorage.getItem('replicaUUID'); } catch { return null; } })();
 
   const scrollToBottom = () => {
     messagesEndRef?.current?.scrollIntoView({ behavior: 'smooth' });
@@ -76,7 +76,7 @@ const AIChatInterface = () => {
 
   const handleSendMessage = async (messageText) => {
     if (!replicaUUID) {
-      alert('Replica UUID is not configured. Please set VITE_SENSAY_REPLICA_UUID.');
+      alert('Replica UUID is not configured. Please set replicaUUID in local storage.');
       return;
     }
     const storedUserId = (() => { try { return localStorage.getItem('userId'); } catch { return null; } })();
