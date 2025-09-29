@@ -8,15 +8,16 @@ import Icon from '../../../components/AppIcon';
 const RegistrationForm = ({ onSubmit, loading }) => {
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    confirmPassword: '',
+    // password: '',
+    // confirmPassword: '',
+    name: '',
     displayName: '',
     agreeToTerms: false
   });
 
   const [errors, setErrors] = useState({});
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  // const [showPassword, setShowPassword] = useState(false);
+  // const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const validateForm = () => {
     const newErrors = {};
@@ -27,16 +28,22 @@ const RegistrationForm = ({ onSubmit, loading }) => {
       newErrors.email = 'Please enter a valid email address';
     }
 
-    if (!formData?.password) {
-      newErrors.password = 'Password is required';
-    } else if (formData?.password?.length < 8) {
-      newErrors.password = 'Password must be at least 8 characters long';
-    }
+    // if (!formData?.password) {
+    //   newErrors.password = 'Password is required';
+    // } else if (formData?.password?.length < 8) {
+    //   newErrors.password = 'Password must be at least 8 characters long';
+    // }
 
-    if (!formData?.confirmPassword) {
-      newErrors.confirmPassword = 'Please confirm your password';
-    } else if (formData?.password !== formData?.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+    // if (!formData?.confirmPassword) {
+    //   newErrors.confirmPassword = 'Please confirm your password';
+    // } else if (formData?.password !== formData?.confirmPassword) {
+    //   newErrors.confirmPassword = 'Passwords do not match';
+    // }
+
+    if (!formData?.name) {
+      newErrors.name = 'Name is required';
+    } else if (formData?.name?.length < 2) {
+      newErrors.name = 'Name must be at least 2 characters long';
     }
 
     if (!formData?.displayName) {
@@ -81,7 +88,7 @@ const RegistrationForm = ({ onSubmit, loading }) => {
         <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
           <Icon name="ChefHat" size={32} color="var(--color-primary-foreground)" />
         </div>
-        <h1 className="text-3xl font-semibold text-foreground mb-2">Join CulinaryAI</h1>
+        <h1 className="text-3xl font-semibold text-foreground mb-2">Join RecipeMasta</h1>
         <p className="text-muted-foreground">Create your account and start your culinary journey</p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -96,6 +103,16 @@ const RegistrationForm = ({ onSubmit, loading }) => {
         />
 
         <Input
+          label="Name"
+          type="text"
+          placeholder="Enter your name"
+          value={formData?.name}
+          onChange={(e) => handleInputChange('name', e?.target?.value)}
+          error={errors?.name}
+          required
+        />
+
+        <Input
           label="Email Address"
           type="email"
           placeholder="Enter your email address"
@@ -105,7 +122,7 @@ const RegistrationForm = ({ onSubmit, loading }) => {
           required
         />
 
-        <div className="relative">
+        {/* <div className="relative">
           <Input
             label="Password"
             type={showPassword ? "text" : "password"}
@@ -141,7 +158,7 @@ const RegistrationForm = ({ onSubmit, loading }) => {
           >
             <Icon name={showConfirmPassword ? "EyeOff" : "Eye"} size={20} />
           </button>
-        </div>
+        </div> */}
 
         <Checkbox
           label="I agree to the Terms of Service and Privacy Policy"

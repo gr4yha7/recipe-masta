@@ -6,12 +6,12 @@ import Icon from '../../../components/AppIcon';
 
 const CookingPreferences = ({ onPreferencesSubmit, onSkip, loading }) => {
   const [preferences, setPreferences] = useState({
-    dietaryRestrictions: [],
+    dietaryPreferences: [],
     skillLevel: '',
     preferredMealTypes: [],
     allergens: [],
     cookingTimePreference: '',
-    cuisineTypes: []
+    cuisinePreferences: []
   });
 
   const [expandedSections, setExpandedSections] = useState({
@@ -147,8 +147,8 @@ const CookingPreferences = ({ onPreferencesSubmit, onSkip, loading }) => {
                 <Checkbox
                   key={option?.value}
                   label={option?.label}
-                  checked={preferences?.dietaryRestrictions?.includes(option?.value)}
-                  onChange={(e) => handleCheckboxChange('dietaryRestrictions', option?.value, e?.target?.checked)}
+                  checked={preferences?.dietaryPreferences?.includes(option?.value)}
+                  onChange={(e) => handleCheckboxChange('dietaryPreferences', option?.value, e?.target?.checked)}
                 />
               ))}
             </div>
@@ -212,8 +212,8 @@ const CookingPreferences = ({ onPreferencesSubmit, onSkip, loading }) => {
                 <Checkbox
                   key={option?.value}
                   label={option?.label}
-                  checked={preferences?.cuisineTypes?.includes(option?.value)}
-                  onChange={(e) => handleCheckboxChange('cuisineTypes', option?.value, e?.target?.checked)}
+                  checked={preferences?.cuisinePreferences?.includes(option?.value)}
+                  onChange={(e) => handleCheckboxChange('cuisinePreferences', option?.value, e?.target?.checked)}
                 />
               ))}
             </div>
