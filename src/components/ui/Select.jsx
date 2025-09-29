@@ -1,5 +1,6 @@
 // components/ui/Select.jsx - Shadcn style Select
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Check, Search, X } from "lucide-react";
 import { cn } from "../../utils/cn";
 import Button from "./Button";
@@ -28,6 +29,9 @@ const Select = React.forwardRef(({
 }, ref) => {
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const triggerRef = useRef(null);
+    const dropdownRef = useRef(null);
+    const [dropdownStyle, setDropdownStyle] = useState({ top: 0, left: 0, width: 0 });
 
     // Generate unique ID if not provided
     const selectId = id || `select-${Math.random()?.toString(36)?.substr(2, 9)}`;
@@ -98,6 +102,29 @@ const Select = React.forwardRef(({
 
     const hasValue = multiple ? value?.length > 0 : value !== undefined && value !== '';
 
+    useEffect(() => {
+        if (isOpen && triggerRef.current) {
+            const rect = triggerRef.current.getBoundingClientRect();
+            setDropdownStyle({ top: rect.bottom + window.scrollY, left: rect.left + window.scrollX, width: rect.width });
+        }
+    }, [isOpen]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onScrollOrResize = () => {
+            if (triggerRef.current) {
+                const rect = triggerRef.current.getBoundingClientRect();
+                setDropdownStyle({ top: rect.bottom + window.scrollY, left: rect.left + window.scrollX, width: rect.width });
+            }
+        };
+        window.addEventListener('scroll', onScrollOrResize, true);
+        window.addEventListener('resize', onScrollOrResize);
+        return () => {
+            window.removeEventListener('scroll', onScrollOrResize, true);
+            window.removeEventListener('resize', onScrollOrResize);
+        };
+    }, [isOpen]);
+
     return (
         <div className={cn("relative", className)}>
             {label && (
@@ -114,7 +141,11 @@ const Select = React.forwardRef(({
             )}
             <div className="relative">
                 <button
-                    ref={ref}
+                    ref={(node) => {
+                        triggerRef.current = node;
+                        if (typeof ref === 'function') ref(node);
+                        else if (ref) ref.current = node;
+                    }}
                     id={selectId}
                     type="button"
                     className={cn(
@@ -171,9 +202,9 @@ const Select = React.forwardRef(({
                     ))}
                 </select>
 
-                {/* Dropdown */}
-                {isOpen && (
-                    <div className="absolute z-50 w-full mt-1 bg-white text-black border border-border rounded-md shadow-md">
+                {/* Dropdown (portal-like positioning to avoid clipping) */}
+                {isOpen && createPortal(
+                    <div ref={dropdownRef} style={{ position: 'absolute', zIndex: 9999, top: dropdownStyle.top, left: dropdownStyle.left, width: dropdownStyle.width }} className="bg-white text-black border border-border rounded-md shadow-md">
                         {searchable && (
                             <div className="p-2 border-b">
                                 <div className="relative">
@@ -217,7 +248,8 @@ const Select = React.forwardRef(({
                                 ))
                             )}
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
             </div>
             {description && !error && (
