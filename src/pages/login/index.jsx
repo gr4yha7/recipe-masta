@@ -11,6 +11,9 @@ const Login = () => {
     // Check if user is already authenticated
     const isAuthenticated = localStorage.getItem('isAuthenticated');
     if (isAuthenticated === 'true') {
+      // TODO: authenticate user
+      // TODO: fetch user's replicas
+      // TODO: fetch paginated chat history
       navigate('/ai-chat-interface');
     }
   }, [navigate]);
@@ -30,7 +33,7 @@ const Login = () => {
       {/* Footer */}
       <div className="relative z-10 text-center py-6 border-t border-border/50 bg-background/80 backdrop-blur-sm">
         <p className="text-muted-foreground text-sm">
-          © {new Date()?.getFullYear()} CulinaryAI. All rights reserved.
+          © {new Date()?.getFullYear()} RecipeMasta. All rights reserved.
         </p>
         <div className="flex items-center justify-center space-x-6 mt-2">
           <a 

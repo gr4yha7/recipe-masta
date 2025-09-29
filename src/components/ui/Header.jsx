@@ -60,7 +60,7 @@ const Header = () => {
               <Icon name="ChefHat" size={20} color="var(--color-primary-foreground)" />
             </div>
             <span className="font-heading font-semibold text-heading-md text-foreground">
-              CulinaryAI
+              RecipeMasta
             </span>
           </Link>
 

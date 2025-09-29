@@ -15,7 +15,7 @@ const LoginHeader = () => {
             <Icon name="ChefHat" size={24} color="var(--color-primary-foreground)" />
           </div>
           <span className="font-semibold text-xl text-foreground">
-            CulinaryAI
+            RecipeMasta
           </span>
         </Link>
 

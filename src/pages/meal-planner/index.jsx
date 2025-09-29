@@ -22,7 +22,7 @@ const MealPlanner = () => {
 
   // Load saved meal plan from localStorage on component mount
   useEffect(() => {
-    const savedMealPlan = localStorage.getItem('culinaryai-meal-plan');
+    const savedMealPlan = localStorage.getItem('recipemasta-meal-plan');
     if (savedMealPlan) {
       try {
         setMealPlan(JSON.parse(savedMealPlan));
@@ -34,7 +34,7 @@ const MealPlanner = () => {
 
   // Save meal plan to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem('culinaryai-meal-plan', JSON.stringify(mealPlan));
+    localStorage.setItem('recipemasta-meal-plan', JSON.stringify(mealPlan));
   }, [mealPlan]);
 
   const handleWeekChange = (direction) => {
