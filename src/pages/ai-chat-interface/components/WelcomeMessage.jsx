@@ -60,7 +60,7 @@ const WelcomeMessage = ({ onQuickStart }) => {
             <Icon name="ChefHat" size={32} color="var(--color-primary-foreground)" />
           </div>
           <h1 className="font-heading font-bold text-heading-lg text-foreground mb-2">
-            Welcome to CulinaryAI
+            Welcome to RecipeMasta
           </h1>
           <p className="text-body-lg text-muted-foreground max-w-2xl mx-auto">
             Your intelligent cooking companion is here to help you discover amazing recipes, 

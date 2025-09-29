@@ -18,7 +18,7 @@ const TypingIndicator = () => {
               <div className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
               <div className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
             </div>
-            <span className="text-caption text-muted-foreground ml-2">CulinaryAI is thinking...</span>
+            <span className="text-caption text-muted-foreground ml-2">RecipeMasta is thinking...</span>
           </div>
         </div>
       </div>

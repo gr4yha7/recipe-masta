@@ -7,7 +7,8 @@ import ConversationSidebar from './components/ConversationSidebar';
 import TypingIndicator from './components/TypingIndicator';
 import WelcomeMessage from './components/WelcomeMessage';
 import Icon from '../../components/AppIcon';
-import Button from '../../components/ui/Button';
+import Button from '../../components/ui/Button'; 
+import { adminClient } from '../../utils/sensayAPI';
 
 const AIChatInterface = () => {
   const navigate = useNavigate();
@@ -15,56 +16,16 @@ const AIChatInterface = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [currentFilters, setCurrentFilters] = useState({});
+  const [conversations, setConversations] = useState([]);
+  const [isLoadingConversations, setIsLoadingConversations] = useState(false);
+  const [selectedConversationId, setSelectedConversationId] = useState(null);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [error, setError] = useState('');
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
 
-  // Mock AI responses with rich content
-  const mockAIResponses = [
-    {
-      text: `Great choice! Here are some delicious recipes you can make with chicken and rice:`,
-      recipe: {
-        name: 'Honey Garlic Chicken Rice Bowl',
-        image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=400',
-        cookTime: '25 min',
-        servings: 4,
-        rating: 4.8
-      },
-      quickActions: ['Save Recipe', 'View Instructions', 'Similar Recipes', 'Add to Meal Plan']
-    },
-    {
-      text: `Perfect! Here are some quick dinner ideas that take less than 30 minutes:`,
-      recipe: {
-        name: 'One-Pan Lemon Herb Salmon',
-        image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400',
-        cookTime: '20 min',
-        servings: 2,
-        rating: 4.9
-      },
-      quickActions: ['Get Recipe', 'Shopping List', 'More Quick Meals']
-    },
-    {
-      text: `I found these ingredients in your query. Let me suggest some recipes based on what you have:`,
-      ingredients: ['Chicken breast', 'Basmati rice', 'Garlic', 'Ginger', 'Soy sauce', 'Honey'],
-      recipe: {
-        name: 'Asian-Style Chicken Fried Rice',
-        image: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400',
-        cookTime: '15 min',
-        servings: 3,
-        rating: 4.7
-      }
-    },
-    {
-      text: `Here are some excellent vegetarian pasta recipes that are both delicious and nutritious:`,
-      recipe: {
-        name: 'Creamy Mushroom Alfredo Pasta',
-        image: 'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=400',
-        cookTime: '30 min',
-        servings: 4,
-        rating: 4.6
-      },
-      quickActions: ['View Recipe', 'Nutritional Info', 'Wine Pairing', 'Make Shopping List']
-    }
-  ];
+  // fetch replica uuid from local storage (fallback to env)
+  const replicaUUID = (() => { try { return localStorage.getItem('replicaUUID'); } catch { return null; } })() || import.meta.env.VITE_SENSAY_REPLICA_UUID;
 
   const scrollToBottom = () => {
     messagesEndRef?.current?.scrollIntoView({ behavior: 'smooth' });
@@ -74,31 +35,78 @@ const AIChatInterface = () => {
     scrollToBottom();
   }, [messages, isTyping]);
 
+  useEffect(() => {
+    // Load conversations on mount
+    const loadConversations = async () => {
+      if (!replicaUUID) return;
+      setIsLoadingConversations(true);
+      setError('');
+      try {
+        const res = await adminClient.listConversations(replicaUUID, { limit: 20 });
+        const data = res?.data;
+        // Map to sidebar conversation shape
+        const items = (data?.items || data || []).map((c) => ({
+          id: c?.id || c?.conversation_id || c?.uuid || String(Math.random()),
+          title: c?.title || c?.name || 'Conversation',
+          lastMessage: c?.last_message?.content || c?.lastMessage || '',
+          timestamp: c?.updated_at ? new Date(c?.updated_at) : new Date(),
+          messageCount: c?.message_count || c?.messages_count || c?.count || 0
+        }));
+        setConversations(items);
+      } catch (e) {
+        console.error('Failed to load conversations', e);
+        setError('Failed to load conversations');
+      } finally {
+        setIsLoadingConversations(false);
+      }
+    };
+    loadConversations();
+  }, [replicaUUID]);
+
+  const extractAssistantText = (data) => {
+    if (!data) return '';
+    // Common shapes: {message: {...}}, {content: '...'}, openai-like {choices:[{message:{content}}]}
+    if (typeof data === 'string') return data;
+    if (data?.content) return data.content;
+    if (data?.message?.content) return data.message.content;
+    if (Array.isArray(data?.choices) && data.choices[0]?.message?.content) return data.choices[0].message.content;
+    if (data?.data?.content) return data.data.content;
+    try { return JSON.stringify(data); } catch { return String(data); }
+  };
+
   const handleSendMessage = async (messageText) => {
-    // Add user message
+    if (!replicaUUID) {
+      alert('Replica UUID is not configured. Please set VITE_SENSAY_REPLICA_UUID.');
+      return;
+    }
+    const storedUserId = (() => { try { return localStorage.getItem('userId'); } catch { return null; } })();
     const userMessage = {
       id: Date.now(),
       sender: 'user',
       text: messageText,
       timestamp: new Date()
     };
-
     setMessages(prev => [...prev, userMessage]);
     setIsTyping(true);
-
-    // Simulate AI response delay
-    setTimeout(() => {
-      const randomResponse = mockAIResponses?.[Math.floor(Math.random() * mockAIResponses?.length)];
+    setError('');
+    try {
+      const res = storedUserId
+        ? await adminClient.withUserAuth(storedUserId, () => adminClient.createCompletion(replicaUUID, messageText, { skip_chat_history: false, source: 'web' }))
+        : await adminClient.createCompletion(replicaUUID, messageText, { skip_chat_history: false, source: 'web' });
+      const text = extractAssistantText(res?.data);
       const aiMessage = {
         id: Date.now() + 1,
         sender: 'ai',
-        ...randomResponse,
+        text,
         timestamp: new Date()
       };
-
       setMessages(prev => [...prev, aiMessage]);
+    } catch (e) {
+      console.error('Completion failed', e);
+      setError('Failed to get response');
+    } finally {
       setIsTyping(false);
-    }, 1500 + Math.random() * 1000);
+    }
   };
 
   const handleQuickStart = (prompt) => {
@@ -117,8 +125,32 @@ const AIChatInterface = () => {
   };
 
   const handleNewConversation = () => {
+    setSelectedConversationId(null);
     setMessages([]);
     setIsSidebarOpen(false);
+  };
+
+  const handleSelectConversation = async (conversationId) => {
+    if (!replicaUUID) return;
+    setSelectedConversationId(conversationId);
+    setIsLoadingMessages(true);
+    setError('');
+    try {
+      const res = await adminClient.getConversationMessages(replicaUUID, conversationId, { limit: 50, direction: 'forward' });
+      const data = res?.data;
+      const items = (data?.items || data || []).map((m) => ({
+        id: m?.id || m?.message_id || String(Math.random()),
+        sender: m?.role === 'user' ? 'user' : 'ai',
+        text: m?.content || m?.text || '',
+        timestamp: m?.created_at ? new Date(m?.created_at) : new Date()
+      }));
+      setMessages(items);
+    } catch (e) {
+      console.error('Failed to load messages', e);
+      setError('Failed to load messages');
+    } finally {
+      setIsLoadingMessages(false);
+    }
   };
 
   const handleApplyFilters = (filters) => {
@@ -145,7 +177,7 @@ const AIChatInterface = () => {
               </div>
               <div>
                 <h1 className="font-heading font-semibold text-heading-md text-foreground">
-                  CulinaryAI Assistant
+                  RecipeMasta Assistant
                 </h1>
                 <p className="text-caption text-muted-foreground">
                   Your intelligent cooking companion
@@ -175,7 +207,8 @@ const AIChatInterface = () => {
             </div>
           </div>
 
-          {/* Messages Area */}
+          {/* Messages Area */
+          }
           <div 
             ref={chatContainerRef}
             className="flex-1 overflow-y-auto p-4 space-y-4"
@@ -184,6 +217,11 @@ const AIChatInterface = () => {
               <WelcomeMessage onQuickStart={handleQuickStart} />
             ) : (
               <>
+                {error && (
+                  <div className="bg-error/10 border border-error/20 rounded-md p-3 text-error text-sm">
+                    {error}
+                  </div>
+                )}
                 {messages?.map((message) => (
                   <MessageBubble
                     key={message?.id}
@@ -193,7 +231,7 @@ const AIChatInterface = () => {
                   />
                 ))}
                 
-                {isTyping && <TypingIndicator />}
+                {(isTyping || isLoadingMessages) && <TypingIndicator />}
                 <div ref={messagesEndRef} />
               </>
             )}
@@ -212,6 +250,9 @@ const AIChatInterface = () => {
           onClose={() => setIsSidebarOpen(false)}
           onNewConversation={handleNewConversation}
           onApplyFilters={handleApplyFilters}
+          conversations={conversations}
+          isLoading={isLoadingConversations}
+          onSelectConversation={handleSelectConversation}
         />
       </div>
       {/* Mobile Bottom Padding */}

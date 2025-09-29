@@ -3,7 +3,7 @@ import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 import { Checkbox } from '../../../components/ui/Checkbox';
 
-const ConversationSidebar = ({ isOpen, onClose, onNewConversation, onApplyFilters }) => {
+const ConversationSidebar = ({ isOpen, onClose, onNewConversation, onApplyFilters, conversations: conversationsProp = [], isLoading = false, onSelectConversation }) => {
   const [selectedFilters, setSelectedFilters] = useState({
     dietary: [],
     cookTime: '',
@@ -11,7 +11,7 @@ const ConversationSidebar = ({ isOpen, onClose, onNewConversation, onApplyFilter
     cuisine: []
   });
 
-  const conversations = [
+  const conversationsFallback = [
     {
       id: 1,
       title: "Chicken and Rice Recipes",
@@ -41,6 +41,7 @@ const ConversationSidebar = ({ isOpen, onClose, onNewConversation, onApplyFilter
       messageCount: 15
     }
   ];
+  const conversations = conversationsProp?.length ? conversationsProp : conversationsFallback;
 
   const recentRecipes = [
     {
@@ -170,10 +171,14 @@ const ConversationSidebar = ({ isOpen, onClose, onNewConversation, onApplyFilter
           {/* Conversations List */}
           <div className="mb-6">
             <div className="space-y-2">
-              {conversations?.map((conversation) => (
+              {isLoading && (
+                <div className="p-3 text-caption text-muted-foreground">Loading conversations...</div>
+              )}
+              {!isLoading && conversations?.map((conversation) => (
                 <div
                   key={conversation?.id}
                   className="p-3 rounded-lg hover:bg-muted cursor-pointer transition-colors duration-200"
+                  onClick={() => onSelectConversation && onSelectConversation(conversation?.id)}
                 >
                   <div className="flex items-start justify-between mb-1">
                     <h3 className="font-medium text-body-sm text-foreground truncate flex-1">
